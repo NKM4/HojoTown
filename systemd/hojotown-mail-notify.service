@@ -1,0 +1,15 @@
+[Unit]
+Description=HojoTown and CLIPSCOPE Mac Mail to Discord notification
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=nkm4
+Group=nkm4
+WorkingDirectory=/home/nkm4/BOT/HojoTown
+Environment=MAC_MAIL_SSH_HOST=miwaakihiro@100.97.150.113
+ExecStart=/usr/local/bin/node /home/nkm4/BOT/HojoTown/scripts/mac-mail-notify.cjs
+TimeoutStartSec=120
+NoNewPrivileges=true
+

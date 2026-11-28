@@ -8,6 +8,7 @@ const workerDir = path.join(root, 'worker');
 const wrangler = path.join(workerDir, 'node_modules', '.bin', 'wrangler');
 const botEnv = process.env.HOJOTOWN_BOT_ENV || '/home/nkm4/BOT/hojotown-bot/.env';
 const healthUrl = 'https://hojotown-api.taitatu4barisuta.workers.dev/health';
+let statusWebhook = '';
 
 function envValue(name) {
   const row = fs.readFileSync(botEnv, 'utf8').split(/\r?\n/).find(line => line.startsWith(`${name}=`));
@@ -28,10 +29,21 @@ async function getJson(url, options) {
   return body;
 }
 
+async function notifyStatus(webhook, title, description, color) {
+  const response = await fetch(webhook, {
+    method: 'POST', headers: {'Content-Type': 'application/json'},
+    body: JSON.stringify({allowed_mentions: {parse: []}, embeds: [{title, description, color}]}),
+    signal: AbortSignal.timeout(10000),
+  });
+  if (!response.ok) throw new Error(`Discord通知失敗: HTTP ${response.status}`);
+}
+
 async function main() {
   const channelId = envValue('LINE_CHANNEL_ID');
   const channelSecret = envValue('LINE_CHANNEL_SECRET');
+  statusWebhook = envValue('DISCORD_DEPLOY_WEBHOOK');
   if (!channelId || !channelSecret) throw new Error('LINEの設定が不足しています');
+  if (!statusWebhook) throw new Error('Discordの更新結果通知先がありません');
   if (!process.env.CLOUDFLARE_ACCOUNT_ID) throw new Error('CloudflareアカウントIDがありません');
   if (!fs.existsSync(wrangler)) throw new Error('Wranglerがありません');
 
@@ -58,6 +70,11 @@ async function main() {
     const health = await getJson(healthUrl);
     if (health.worker && health.db && health.line_token) {
       console.log('LINEトークンの更新とWorkerの実API検証に成功しました');
+      try {
+        await notifyStatus(statusWebhook, '✅ HojoTown LINEトークン更新完了', `Bot: ${bot.displayName}`, 3066993);
+      } catch (error) {
+        console.error(error.message);
+      }
       return;
     }
     await new Promise(resolve => setTimeout(resolve, 5000));
@@ -65,4 +82,13 @@ async function main() {
   throw new Error('Worker反映後のLINE認証を確認できませんでした');
 }
 
-main().catch(error => { console.error(error.message); process.exitCode = 1; });
+module.exports = {notifyStatus};
+if (require.main === module) main().catch(async error => {
+  console.error(error.message);
+  try {
+    if (statusWebhook) await notifyStatus(statusWebhook, '❌ HojoTown LINEトークン更新失敗', error.message, 15158332);
+  } catch (notifyError) {
+    console.error(notifyError.message);
+  }
+  process.exitCode = 1;
+});

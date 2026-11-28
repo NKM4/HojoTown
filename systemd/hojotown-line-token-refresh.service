@@ -1,0 +1,16 @@
+[Unit]
+Description=Refresh HojoTown LINE token on NKM4
+Wants=network-online.target
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=nkm4
+Group=nkm4
+WorkingDirectory=/home/nkm4/BOT/HojoTown/worker
+Environment=CLOUDFLARE_ACCOUNT_ID=85e93f9d9bf0c7ad598aa61d9dfc7201
+EnvironmentFile=/home/nkm4/BOT/HojoTown/secrets/cloudflare.env
+ExecStart=/usr/local/bin/node /home/nkm4/BOT/HojoTown/scripts/nkm4-refresh-line-token.cjs
+TimeoutStartSec=180
+NoNewPrivileges=true
+

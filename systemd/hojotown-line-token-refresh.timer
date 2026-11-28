@@ -1,0 +1,10 @@
+[Unit]
+Description=Refresh HojoTown LINE token on the 1st and 15th
+
+[Timer]
+OnCalendar=*-*-01,15 09:05:00 Asia/Tokyo
+Persistent=true
+Unit=hojotown-line-token-refresh.service
+
+[Install]
+WantedBy=timers.target
