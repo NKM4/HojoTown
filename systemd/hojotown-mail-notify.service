@@ -12,4 +12,3 @@ Environment=MAC_MAIL_SSH_HOST=miwaakihiro@100.97.150.113
 ExecStart=/usr/local/bin/node /home/nkm4/BOT/HojoTown/scripts/mac-mail-notify.cjs
 TimeoutStartSec=120
 NoNewPrivileges=true
-

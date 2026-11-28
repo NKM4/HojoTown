@@ -13,4 +13,3 @@ EnvironmentFile=/home/nkm4/BOT/HojoTown/secrets/cloudflare.env
 ExecStart=/usr/local/bin/node /home/nkm4/BOT/HojoTown/scripts/nkm4-refresh-line-token.cjs
 TimeoutStartSec=180
 NoNewPrivileges=true
-
