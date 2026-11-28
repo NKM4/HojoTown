@@ -43,7 +43,7 @@ async function main() {
   const channelSecret = envValue('LINE_CHANNEL_SECRET');
   statusWebhook = envValue('DISCORD_DEPLOY_WEBHOOK');
   if (!channelId || !channelSecret) throw new Error('LINEの設定が不足しています');
-  if (!statusWebhook) throw new Error('Discordの更新結果通知先がありません');
+  if (!statusWebhook) console.error('Discordの更新結果通知先がないため、結果はjournalのみへ記録します');
   if (!process.env.CLOUDFLARE_ACCOUNT_ID) throw new Error('CloudflareアカウントIDがありません');
   if (!fs.existsSync(wrangler)) throw new Error('Wranglerがありません');
 
@@ -70,10 +70,12 @@ async function main() {
     const health = await getJson(healthUrl);
     if (health.worker && health.db && health.line_token) {
       console.log('LINEトークンの更新とWorkerの実API検証に成功しました');
-      try {
-        await notifyStatus(statusWebhook, '✅ HojoTown LINEトークン更新完了', `Bot: ${bot.displayName}`, 3066993);
-      } catch (error) {
-        console.error(error.message);
+      if (statusWebhook) {
+        try {
+          await notifyStatus(statusWebhook, '✅ HojoTown LINEトークン更新完了', `Bot: ${bot.displayName}`, 3066993);
+        } catch (error) {
+          console.error(error.message);
+        }
       }
       return;
     }
