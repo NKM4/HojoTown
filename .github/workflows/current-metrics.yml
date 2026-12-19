@@ -4,15 +4,20 @@ on:
   workflow_dispatch:
     inputs:
       start_date:
-        description: 'GA4 start date, e.g. today, yesterday, 7daysAgo'
+        description: '開始日（日本時間、日付または7daysAgo等）'
         required: false
         default: '7daysAgo'
         type: string
       end_date:
-        description: 'GA4 end date, e.g. today, yesterday'
+        description: '終了日（日本時間、日付またはyesterday等）'
         required: false
-        default: 'today'
+        default: 'yesterday'
         type: string
+      weekly_preview:
+        description: '前週分の週報も確認する（Discord投稿・LINE照会・送信記録の更新なし）'
+        required: false
+        default: false
+        type: boolean
 
 permissions:
   contents: read
@@ -32,6 +37,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
+      - name: 集計期間と実績の回帰テスト
+        run: node --test scripts/a8-metrics.test.cjs
+
       - name: Ensure GA4 reporting dimensions
         env:
           GA4_SERVICE_ACCOUNT_KEY: ${{ secrets.GA4_SERVICE_ACCOUNT_KEY }}
@@ -44,3 +52,10 @@ jobs:
           METRICS_START_DATE: ${{ inputs.start_date }}
           METRICS_END_DATE: ${{ inputs.end_date }}
         run: node scripts/current-metrics.cjs
+
+      - name: 前週分の送信前確認
+        if: inputs.weekly_preview
+        env:
+          GA4_SERVICE_ACCOUNT_KEY: ${{ secrets.GA4_SERVICE_ACCOUNT_KEY }}
+          A8_METRICS_JSON: ${{ secrets.A8_METRICS_JSON }}
+        run: node scripts/weekly-report.cjs --dry-run

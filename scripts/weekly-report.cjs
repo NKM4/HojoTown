@@ -8,7 +8,9 @@
 const fs = require('fs');
 const path = require('path');
 const https = require('https');
-const { readA8Metrics, formatCurrency } = require('./a8-metrics.cjs');
+const { readA8Metrics, a8Fields, logSummary } = require('./a8-metrics.cjs');
+const { weeklyPeriod } = require('./report-period.cjs');
+const preview = process.argv.includes('--dry-run');
 
 const WEBHOOK_ACCESS = process.env.WEBHOOK_ACCESS;
 const WEBHOOK_CLICKS = process.env.WEBHOOK_CLICKS;
@@ -16,14 +18,13 @@ const GA4_PROPERTY_ID = '531123324';
 const DEDUPE_FILE = process.env.WEEKLY_REPORT_DEDUPE_FILE || '';
 const AB_TESTS = ['article_cta_copy', 'shindan_result_cta_position'];
 
-if (!WEBHOOK_ACCESS) {
+if (!preview && !WEBHOOK_ACCESS) {
   console.error('WEBHOOK_ACCESS 環境変数が未設定');
   process.exit(1);
 }
 
 // --- 統計収集 ---
 
-const distDir = path.join(__dirname, '..', 'dist');
 const dataDir = path.join(__dirname, '..', 'src', 'data');
 const subsidiesDir = path.join(dataDir, 'subsidies');
 
@@ -114,20 +115,11 @@ function sendWebhook(webhookUrl, payload) {
         }
       });
     });
+    req.setTimeout(20000, () => req.destroy(new Error('Discord送信タイムアウト')));
     req.on('error', reject);
     req.write(postData);
     req.end();
   });
-}
-
-function getTokyoWeekKey(date = new Date()) {
-  const tokyo = new Date(date.toLocaleString('en-US', { timeZone: 'Asia/Tokyo' }));
-  const day = tokyo.getDay() || 7;
-  tokyo.setDate(tokyo.getDate() - day + 1);
-  const yyyy = tokyo.getFullYear();
-  const mm = String(tokyo.getMonth() + 1).padStart(2, '0');
-  const dd = String(tokyo.getDate()).padStart(2, '0');
-  return `${yyyy}-${mm}-${dd}`;
 }
 
 function hasAlreadySentThisWeek(weekKey) {
@@ -227,7 +219,7 @@ async function safeRunReport(client, request, label) {
 }
 
 // GA4 Data API - affiliate_click集計
-async function getGA4AffiliateClicks() {
+async function getGA4AffiliateClicks(dateRange) {
   const tmpKey = path.join(__dirname, '..', '.ga4-tmp-key.json');
   let wroteKey = false;
   try {
@@ -250,12 +242,12 @@ async function getGA4AffiliateClicks() {
       property: `properties/${GA4_PROPERTY_ID}`,
       dimensions: [{ name: 'eventName' }],
       metrics: [{ name: 'eventCount' }],
-      dateRanges: [{ startDate: '7daysAgo', endDate: 'today' }],
+      dateRanges: [dateRange],
       dimensionFilter: {
         filter: { fieldName: 'eventName', stringFilter: { value: 'affiliate_click' } }
       }
     }, 'affiliate_click total');
-    const clicks = clickResponse.rows?.[0]?.metricValues?.[0]?.value || '0';
+    const clicks = clickResponse ? (clickResponse.rows?.[0]?.metricValues?.[0]?.value ?? '0') : '取得不可';
 
     // Page views + users
     const summaryResponse = await safeRunReport(client, {
@@ -266,9 +258,9 @@ async function getGA4AffiliateClicks() {
         { name: 'newUsers' },
         { name: 'sessions' },
       ],
-      dateRanges: [{ startDate: '7daysAgo', endDate: 'today' }],
+      dateRanges: [dateRange],
     }, 'summary');
-    const summary = summaryResponse.rows?.[0]?.metricValues || [];
+    const summary = summaryResponse?.rows?.[0]?.metricValues || [];
 
     const abClickResponse = await safeRunReport(client, {
       property: `properties/${GA4_PROPERTY_ID}`,
@@ -277,7 +269,7 @@ async function getGA4AffiliateClicks() {
         { name: 'customEvent:ab_variant' },
       ],
       metrics: [{ name: 'eventCount' }],
-      dateRanges: [{ startDate: '7daysAgo', endDate: 'today' }],
+      dateRanges: [dateRange],
       dimensionFilter: {
         filter: { fieldName: 'eventName', stringFilter: { value: 'affiliate_click' } }
       },
@@ -290,7 +282,7 @@ async function getGA4AffiliateClicks() {
         { name: 'customEvent:ab_variant' },
       ],
       metrics: [{ name: 'eventCount' }],
-      dateRanges: [{ startDate: '7daysAgo', endDate: 'today' }],
+      dateRanges: [dateRange],
       dimensionFilter: {
         filter: { fieldName: 'eventName', stringFilter: { value: 'ab_test_assigned' } }
       },
@@ -300,7 +292,7 @@ async function getGA4AffiliateClicks() {
       property: `properties/${GA4_PROPERTY_ID}`,
       dimensions: [{ name: 'customEvent:ad_id' }],
       metrics: [{ name: 'eventCount' }],
-      dateRanges: [{ startDate: '7daysAgo', endDate: 'today' }],
+      dateRanges: [dateRange],
       dimensionFilter: {
         filter: { fieldName: 'eventName', stringFilter: { value: 'affiliate_click' } }
       },
@@ -335,8 +327,9 @@ async function getGA4AffiliateClicks() {
 }
 
 async function main() {
-  const weekKey = getTokyoWeekKey();
-  if (hasAlreadySentThisWeek(weekKey)) {
+  const runAt = new Date();
+  const { weekKey, dateRange } = weeklyPeriod(runAt);
+  if (!preview && hasAlreadySentThisWeek(weekKey)) {
     console.log(`週次レポート送信済みのためスキップ: ${weekKey}`);
     return;
   }
@@ -346,11 +339,11 @@ async function main() {
   const subsidies = countSubsidies();
   const lastModified = getLastModified();
   const affiliatePrograms = countAffiliatePrograms();
-  const ga4 = await getGA4AffiliateClicks();
-  const a8 = readA8Metrics();
+  const ga4 = await getGA4AffiliateClicks(dateRange);
+  const a8 = readA8Metrics(dateRange, process.env, runAt);
 
-  const now = new Date().toISOString();
-  const weekOf = new Date().toLocaleDateString('ja-JP', { year: 'numeric', month: 'long', day: 'numeric' });
+  const now = runAt.toISOString();
+  const weekOf = `${dateRange.startDate}〜${dateRange.endDate} JST`;
 
   // アクセスレポート（サイト統計 + GA4）
   const accessFields = [
@@ -385,14 +378,16 @@ async function main() {
   console.log(`アフィリエイト: ${affiliatePrograms}件`);
   console.log(`最終ビルド: ${lastModified}`);
 
-  await sendWebhook(WEBHOOK_ACCESS, { embeds: [accessEmbed] });
-  console.log('Discord (#アクセス) に送信完了');
+  if (!preview) {
+    await sendWebhook(WEBHOOK_ACCESS, { embeds: [accessEmbed] });
+    console.log('Discord (#アクセス) に送信完了');
+  }
 
   // LINE登録ユーザー数を取得
   let lineUsers = '取得不可';
   const LINE_PUSH_URL = process.env.LINE_PUSH_URL;
   const LINE_PUSH_SECRET = process.env.LINE_PUSH_SECRET;
-  if (LINE_PUSH_URL && LINE_PUSH_SECRET) {
+  if (!preview && LINE_PUSH_URL && LINE_PUSH_SECRET) {
     try {
       const usersUrl = LINE_PUSH_URL.replace('/line/push', '/line/users');
       const lineRes = await new Promise((resolve) => {
@@ -405,31 +400,23 @@ async function main() {
           res.on('data', d => body += d);
           res.on('end', () => resolve(body));
         });
-        req.on('error', () => resolve('[]'));
+        req.setTimeout(15000, () => req.destroy(new Error('LINE取得タイムアウト')));
+        req.on('error', () => resolve('null'));
         req.end();
       });
       const users = JSON.parse(lineRes);
-      lineUsers = `${users.length}人`;
+      if (Array.isArray(users)) lineUsers = `${users.length}人`;
     } catch (_) {}
   }
 
   // 成果報酬チャンネル
-  if (WEBHOOK_CLICKS) {
+  if (WEBHOOK_CLICKS || preview) {
     const clicksFields = [
       { name: 'アフィリエイトクリック (7日)', value: ga4 ? ga4.affiliateClicks : '取得不可', inline: true },
-      { name: 'A8成果数', value: a8.unavailable ? '未設定' : `${a8.conversions}件`, inline: true },
-      { name: 'A8未確定', value: a8.unavailable ? '未設定' : `${a8.pending}件`, inline: true },
-      { name: 'A8報酬', value: a8.unavailable ? '未設定' : formatCurrency(a8.revenue), inline: true },
+      ...a8Fields(a8),
       { name: 'プログラム数', value: `${affiliatePrograms}`, inline: true },
       { name: 'LINE登録ユーザー', value: lineUsers, inline: true },
     ];
-    if (a8.unavailable) {
-      clicksFields.push({
-        name: 'A8成果取得',
-        value: 'A8_METRICS_JSON または A8_METRICS_FILE 未設定。例: {"range":"7days","conversions":0,"pending":0,"revenue":0}',
-        inline: false,
-      });
-    }
     if (ga4?.abSummary?.length) {
       clicksFields.push({
         name: 'ABテスト別クリック (7日)',
@@ -451,6 +438,14 @@ async function main() {
       footer: { text: 'GitHub Actions 自動レポート' },
       timestamp: now,
     };
+    if (preview) {
+      const result = process.env.GITHUB_ACTIONS === 'true'
+        ? { weekOf, affiliateClicks: ga4?.affiliateClicks, a8: logSummary(a8),
+            fields: a8Fields(a8).map(field => field.name) }
+        : [accessEmbed, clicksEmbed];
+      console.log('HOJOTOWN_WEEKLY_PREVIEW ' + JSON.stringify(result));
+      return;
+    }
     await sendWebhook(WEBHOOK_CLICKS, { embeds: [clicksEmbed] });
     console.log('Discord (#成果報酬) に送信完了');
   }

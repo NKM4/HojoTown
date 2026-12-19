@@ -1,6 +1,6 @@
 const fs = require('fs');
 const { spawnSync } = require('child_process');
-const { readA8Metrics } = require('./a8-metrics.cjs');
+const { parseSnapshot } = require('./a8-metrics.cjs');
 
 const file = process.argv[2];
 const apply = process.argv.includes('--apply');
@@ -18,9 +18,9 @@ try {
   process.exit(1);
 }
 
-const metrics = readA8Metrics({ A8_METRICS_JSON: raw });
+const metrics = parseSnapshot(raw);
 if (metrics.unavailable) {
-  console.error(`A8 metrics validation failed: ${metrics.error || 'unknown error'}`);
+  console.error('A8実績を登録できません。対象期間・取得日時・成果数・未確定件数・報酬額を確認してください。');
   process.exit(1);
 }
 
@@ -42,11 +42,11 @@ if (!apply) {
 const result = spawnSync(
   process.platform === 'win32' ? 'gh.exe' : 'gh',
   ['secret', 'set', 'A8_METRICS_JSON', '--repo', 'NKM4/HojoTown'],
-  { input: secret, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'] },
+  { input: secret, encoding: 'utf8', stdio: ['pipe', 'pipe', 'pipe'], timeout: 60000 },
 );
 
 if (result.status !== 0) {
-  console.error(`GitHub Secret update failed: ${(result.stderr || '').trim() || 'gh exited with an error'}`);
+  console.error('GitHub Secret の更新を確認できません。登録状況を確認してください。');
   process.exit(result.status || 1);
 }
 

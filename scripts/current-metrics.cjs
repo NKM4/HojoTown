@@ -1,6 +1,7 @@
 const fs = require('fs');
 const path = require('path');
-const { readA8Metrics } = require('./a8-metrics.cjs');
+const { readA8Metrics, logSummary } = require('./a8-metrics.cjs');
+const { reportPeriod } = require('./report-period.cjs');
 
 const GA4_PROPERTY_ID = '531123324';
 const tmpKey = path.join(__dirname, '..', '.ga4-tmp-key.json');
@@ -19,10 +20,9 @@ async function main() {
 
     const { BetaAnalyticsDataClient } = require('@google-analytics/data');
     const client = new BetaAnalyticsDataClient();
-    const dateRange = {
-      startDate: process.env.METRICS_START_DATE || '7daysAgo',
-      endDate: process.env.METRICS_END_DATE || 'today',
-    };
+    const now = new Date();
+    const dateRange = reportPeriod(process.env.METRICS_START_DATE || '7daysAgo',
+      process.env.METRICS_END_DATE || 'yesterday', now);
 
     const [summaryResponse] = await client.runReport({
       property: `properties/${GA4_PROPERTY_ID}`,
@@ -63,13 +63,15 @@ async function main() {
       return [{ rows: [] }];
     });
 
+    const a8 = readA8Metrics(dateRange, process.env, now);
     const metrics = {
       range: `${dateRange.startDate}..${dateRange.endDate}`,
+      ga4TimeZone: summaryResponse.metadata?.timeZone,
       activeUsers: summary[0]?.value || '0',
       pageViews: summary[1]?.value || '0',
       sessions: summary[2]?.value || '0',
       affiliateClicks: clickResponse.rows?.[0]?.metricValues?.[0]?.value || '0',
-      affiliateConversions: readA8Metrics(),
+      affiliateConversions: process.env.GITHUB_ACTIONS === 'true' ? logSummary(a8) : a8,
       adBreakdownAvailable,
       adBreakdownError,
       topAffiliateClicks: (clickByAdResponse.rows || []).map((row) => ({

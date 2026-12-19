@@ -179,6 +179,7 @@ jobs:
 
       - name: Audit affiliate placement and tracking
         run: |
+          node --test scripts/a8-metrics.test.cjs
           npm run audit:affiliate
           npm run audit:affiliate-tracking
 
