@@ -33,19 +33,19 @@
   },
   {
     "id": "atsugi-birth-001",
-    "name": "出産・子育て応援交付金",
+    "name": "妊婦のための支援給付",
     "category": "birth",
     "cityCode": "14212",
     "cityName": "厚木市",
     "prefecture": "神奈川県",
-    "summary": "妊娠届出時に5万円、出生届出後に5万円を支給。",
-    "target": "厚木市に住民登録のある妊婦・出産した方",
-    "amount": "妊娠届出時50,000円＋出生届出後50,000円",
+    "summary": "妊婦給付認定後と胎児の数の届出後の2回に分けて支給します。",
+    "target": "厚木市に住民登録があり、医療機関で胎児の心拍を確認した方",
+    "amount": "妊婦1人につき5万円＋胎児1人につき5万円",
     "maxAmount": 100000,
-    "deadline": "妊娠届出時・出生届出後",
-    "officialUrl": "https://www.city.atsugi.kanagawa.jp/soshiki/kenkozukurika/9/36655.html",
+    "deadline": "認定申請と胎児の数の届出はそれぞれ起算日から2年以内",
+    "officialUrl": "https://www.city.atsugi.kanagawa.jp/soshiki/kenkozukurika/9/46213.html",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "atsugi-childcare-002",

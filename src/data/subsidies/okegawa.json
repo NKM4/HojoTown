@@ -10,10 +10,10 @@
     "target": "18歳年度末までの児童を養育する保護者",
     "amount": "月額10,000〜30,000円（年齢・子の数による）",
     "maxAmount": 30000,
-    "deadline": "通年",
-    "officialUrl": "https://www.city.okegawa.lg.jp/kodomo/josei/teate/2922.html",
+    "deadline": "出生・転入の翌日から15日以内に申請",
+    "officialUrl": "https://www.city.okegawa.lg.jp/soshiki/fukushi/kodomo/josei/iryo/13074.html",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "okegawa-childcare-002",
@@ -22,30 +22,30 @@
     "cityCode": "11231",
     "cityName": "桶川市",
     "prefecture": "埼玉県",
-    "summary": "ひとり親家庭等の児童を養育する方を対象とした児童扶養手当制度。月額10,120〜44,140円（所得による）。",
+    "summary": "ひとり親家庭などで児童を養育する方に、所得に応じて支給します。第2子以降は加算があります。",
     "target": "ひとり親家庭等の児童を養育する方",
-    "amount": "月額10,120〜44,140円（所得による）",
-    "maxAmount": 44140,
+    "amount": "児童1人の場合、月額11,340〜48,050円（所得による）",
+    "maxAmount": 48050,
     "deadline": "通年",
-    "officialUrl": "https://www.city.okegawa.lg.jp/",
+    "officialUrl": "https://www.city.okegawa.lg.jp/soshiki/fukushi/kodomo/josei/iryo/1376.html",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "okegawa-birth-001",
-    "name": "出産・子育て応援給付金",
+    "name": "妊婦のための支援給付",
     "category": "birth",
     "cityCode": "11231",
     "cityName": "桶川市",
     "prefecture": "埼玉県",
-    "summary": "妊娠届出をした妊婦・出生届出後の養育者を対象とした出産・子育て応援給付金制度。計10万円（妊娠届出時5万円＋出生後5万円）。",
-    "target": "妊娠届出をした妊婦・出生届出後の養育者",
-    "amount": "計10万円（妊娠届出時5万円＋出生後5万円）",
+    "summary": "妊婦給付認定後と胎児の数の届出後の2回に分けて支給します。",
+    "target": "桶川市に住民登録があり、医療機関で胎児の心拍を確認した方",
+    "amount": "妊婦1人につき5万円＋胎児1人につき5万円",
     "maxAmount": 100000,
-    "deadline": "通年",
-    "officialUrl": "https://www.city.okegawa.lg.jp/kodomo/josei/index.html",
+    "deadline": "認定申請と胎児の数の届出はそれぞれ起算日から2年以内",
+    "officialUrl": "https://www.city.okegawa.lg.jp/lifemenu/ninshin/12288.html",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "okegawa-medical-001",
@@ -54,14 +54,14 @@
     "cityCode": "11231",
     "cityName": "桶川市",
     "prefecture": "埼玉県",
-    "summary": "18歳年度末までの子どもの保護者を対象とした子ども医療費助成制度。医療費自己負担なし。",
+    "summary": "保険診療の自己負担分を助成します。保険適用外の費用は対象外です。",
     "target": "18歳年度末までの子どもの保護者",
-    "amount": "医療費自己負担なし",
+    "amount": "保険診療の自己負担分を助成",
     "maxAmount": 0,
     "deadline": "通年",
-    "officialUrl": "https://www.city.okegawa.lg.jp/kodomo/josei/teate/index.html",
+    "officialUrl": "https://www.city.okegawa.lg.jp/soshiki/fukushi/kodomo/josei/iryo/1380.html",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "okegawa-medical-002",
@@ -70,14 +70,14 @@
     "cityCode": "11231",
     "cityName": "桶川市",
     "prefecture": "埼玉県",
-    "summary": "ひとり親家庭の親と子を対象としたひとり親家庭等医療費助成制度。医療費自己負担なし。",
+    "summary": "保険診療の自己負担分を助成します。保険適用外の費用は対象外です。所得制限があります。",
     "target": "ひとり親家庭の親と子",
-    "amount": "医療費自己負担なし",
+    "amount": "保険診療の自己負担分を助成",
     "maxAmount": 0,
     "deadline": "通年",
-    "officialUrl": "https://www.city.okegawa.lg.jp/kodomo/josei/teate/index.html",
+    "officialUrl": "https://www.city.okegawa.lg.jp/kodomo/josei/teate/2918.html",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "okegawa-disability-001",

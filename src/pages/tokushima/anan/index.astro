@@ -21,7 +21,7 @@ const categoriesUsed = Object.keys(byCategory) as Category[];
 ---
 <BaseLayout
   title={`${cityName}の補助金・助成金一覧`}
-  description={`${prefecture}${cityName}で個人が使える補助金・助成金を${totalCount}件掲載。子育て・住宅・医療・障害者支援など。`}
+  description={`${prefecture}${cityName}で個人向けの補助金・助成金を${totalCount}件掲載。子育て・住宅・医療・障害者支援など。`}
 >      <!-- ライフイベント導線 -->
       <ArticleAds categories={categoriesUsed} />
       <LifeEventBanner categories={categoriesUsed} />
@@ -38,7 +38,7 @@ const categoriesUsed = Object.keys(byCategory) as Category[];
     <div class="container">
       <p style="font-size: 0.9rem; opacity: 0.8; margin-bottom: 4px;">{prefecture}</p>
       <h1 style="font-size: 1.8rem;">{cityName}の補助金・助成金一覧</h1>
-      <p style="margin-bottom: 0;">個人が使える制度を <strong>{totalCount}件</strong> 掲載</p>
+      <p style="margin-bottom: 0;">受付終了分を含む個人向け制度を <strong>{totalCount}件</strong> 掲載</p>
     </div>
   </section>
 
@@ -65,13 +65,14 @@ const categoriesUsed = Object.keys(byCategory) as Category[];
                 <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 8px;">
                   <div>
                     <span class="category-tag">{CATEGORY_LABELS[s.category as Category]}</span>
-                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-top: 6px;">{s.name}</h3>
+                    <h3 style="font-size: 1.05rem; font-weight: 700; margin-top: 6px;">{s.name}{s.status === 'ended' && '（受付終了）'}</h3>
                   </div>
                   <div class="amount">{s.amount}</div>
                 </div>
                 <p style="margin-top: 8px; font-size: 0.9rem; color: var(--text-mid);">{s.summary || s.target}</p>
                 <div style="margin-top: 10px; display: flex; gap: 16px; flex-wrap: wrap; font-size: 0.85rem;">
                   <span style="color: var(--text-soft);">対象: {s.target}</span>
+                  <span style="color: var(--text-soft);">申請期限: {s.deadline}</span>
                 </div>
                 <a href={s.officialUrl} target="_blank" rel="noopener noreferrer" class="official-link">
                   公式サイトで詳細を確認 →

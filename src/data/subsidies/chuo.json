@@ -113,19 +113,19 @@
   },
   {
     "id": "chuo-solar-001",
-    "name": "自然エネルギー・省エネルギー機器等導入費助成",
+    "name": "自然エネルギー・省エネルギー機器等導入費助成（住宅用）",
     "category": "solar",
-    "summary": "太陽光発電・蓄電池等の設置費用を助成。",
-    "target": "区内に住宅を所有し居住する方",
-    "amount": "太陽光：上限20万円、蓄電池：上限15万円",
-    "maxAmount": 200000,
-    "deadline": "予算がなくなり次第終了",
-    "officialUrl": "https://www.city.chuo.lg.jp/a0036/machizukuri/bika/taisaku/kikijosei/ecojosei_jutaku.html",
+    "summary": "太陽光発電や蓄電システムなどの導入を助成。令和8年度の郵送・オンライン受付は終了し、窓口で受け付けています。",
+    "target": "区内に住所があり、対象機器を導入して費用を負担する方",
+    "amount": "一般枠は太陽光上限35万円、蓄電池上限10万円。中央エコアクトの特典適用時は各42万円、12万円が上限",
+    "maxAmount": 420000,
+    "deadline": "工事の約2週間前まで。予算到達で終了。2027年3月15日までに導入・支払いを完了",
+    "officialUrl": "https://www.city.chuo.lg.jp/a0036/machizukuri/bika/taisaku/kikijosei/ecojosei_jutaku2.html",
     "cityCode": "13102",
     "cityName": "中央区",
     "prefecture": "東京都",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "chuo-elderly-001",

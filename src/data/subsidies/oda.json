@@ -10,26 +10,26 @@
     "target": "18歳年度末までの児童を養育する保護者",
     "amount": "月額10,000〜30,000円（年齢・子の数による）",
     "maxAmount": 30000,
-    "deadline": "出生・転入日から15日以内に申請",
-    "officialUrl": "https://house.goo.ne.jp/chiiki/kurashi/shimane/32205.html",
+    "deadline": "出生・転入の翌日から15日以内に申請",
+    "officialUrl": "https://www.city.oda.lg.jp/ohda_city/city_organization/29/42/556/1629/11791/6149",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "oda-birth-001",
-    "name": "出産・子育て応援給付金",
+    "name": "妊婦のための支援給付",
     "category": "birth",
     "cityCode": "32209",
     "cityName": "大田市",
     "prefecture": "島根県",
-    "summary": "妊娠届出後に5万円、出生届出後に5万円、計10万円を支給。",
-    "target": "妊娠届出・出生届出をした保護者",
-    "amount": "計10万円（妊娠届出後5万円＋出生届出後5万円）",
+    "summary": "妊婦給付認定後と胎児の数の届出後の2回に分けて支給します。",
+    "target": "大田市に住民登録があり、医療機関で胎児の心拍を確認した方",
+    "amount": "妊婦1人につき5万円＋胎児1人につき5万円",
     "maxAmount": 100000,
-    "deadline": "通年",
-    "officialUrl": "https://house.goo.ne.jp/chiiki/kurashi/shimane/32205.html",
+    "deadline": "認定申請と胎児の数の届出はそれぞれ起算日から2年以内",
+    "officialUrl": "https://www.city.oda.lg.jp/ohda_city/city_scene/205/9383",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "oda-medical-001",
@@ -43,9 +43,9 @@
     "amount": "保険診療の自己負担金を助成",
     "maxAmount": 0,
     "deadline": "通年",
-    "officialUrl": "https://house.goo.ne.jp/chiiki/kurashi/shimane/32205.html",
+    "officialUrl": "https://www.city.oda.lg.jp/ohda_city/city_purpose/135/176/7671",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "oda-solar-001",
@@ -102,14 +102,14 @@
     "cityCode": "32209",
     "cityName": "大田市",
     "prefecture": "島根県",
-    "summary": "ひとり親家庭等の児童の福祉増進のため手当を支給。",
+    "summary": "ひとり親家庭などで児童を養育する方に、所得に応じて支給します。第2子以降は加算があります。",
     "target": "ひとり親家庭等で18歳年度末までの児童を養育する方",
-    "amount": "月額最大44,140円（児童1人の場合）",
-    "maxAmount": 44140,
+    "amount": "児童1人の場合、月額11,340〜48,050円（所得による）",
+    "maxAmount": 48050,
     "deadline": "通年",
-    "officialUrl": "https://house.goo.ne.jp/chiiki/kurashi/shimane/32205.html",
+    "officialUrl": "https://www.city.oda.lg.jp/ohda_city/city_organization/29/42/556/1629/1636/9417",
     "status": "active",
-    "lastUpdated": "2026-03-27"
+    "lastUpdated": "2026-12-19"
   },
   {
     "id": "oda-moving-001",
