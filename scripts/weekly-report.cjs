@@ -9,7 +9,7 @@ const fs = require('fs');
 const path = require('path');
 const https = require('https');
 const { readA8Metrics, a8Fields, logSummary } = require('./a8-metrics.cjs');
-const { weeklyPeriod } = require('./report-period.cjs');
+const { weeklyPeriod, ga4Calendar } = require('./report-period.cjs');
 const preview = process.argv.includes('--dry-run');
 
 const WEBHOOK_ACCESS = process.env.WEBHOOK_ACCESS;
@@ -306,6 +306,7 @@ async function getGA4AffiliateClicks(dateRange) {
 
     return {
       affiliateClicks: clicks,
+      timeZone: summaryResponse?.metadata?.timeZone || clickResponse?.metadata?.timeZone,
       pageViews: summary[0]?.value || '?',
       activeUsers: summary[1]?.value || '?',
       newUsers: summary[2]?.value || '?',
@@ -343,7 +344,9 @@ async function main() {
   const a8 = readA8Metrics(dateRange, process.env, runAt);
 
   const now = runAt.toISOString();
-  const weekOf = `${dateRange.startDate}〜${dateRange.endDate} JST`;
+  const weekOf = `${dateRange.startDate}〜${dateRange.endDate}`;
+  const calendar = ga4Calendar(ga4?.timeZone, dateRange.endDate, runAt);
+  const ga4Label = `GA4は${calendar.ga4TimeZone || '集計時間帯不明'}${calendar.ga4PeriodOpen ? '（集計途中）' : ''}`;
 
   // アクセスレポート（サイト統計 + GA4）
   const accessFields = [
@@ -365,6 +368,7 @@ async function main() {
   );
   const accessEmbed = {
     title: `週次レポート (${weekOf})`,
+    description: ga4Label,
     color: 0x1a5c3a,
     fields: accessFields,
     footer: { text: 'GitHub Actions 自動レポート' },
@@ -433,6 +437,7 @@ async function main() {
     }
     const clicksEmbed = {
       title: `A8.net 週次サマリー (${weekOf})`,
+      description: `${ga4Label}、A8は日本時間で集計します。`,
       color: 0xc8a84b,
       fields: clicksFields,
       footer: { text: 'GitHub Actions 自動レポート' },
@@ -440,7 +445,7 @@ async function main() {
     };
     if (preview) {
       const result = process.env.GITHUB_ACTIONS === 'true'
-        ? { weekOf, affiliateClicks: ga4?.affiliateClicks, a8: logSummary(a8),
+        ? { weekOf, ...calendar, affiliateClicks: ga4?.affiliateClicks, a8: logSummary(a8),
             fields: a8Fields(a8).map(field => field.name) }
         : [accessEmbed, clicksEmbed];
       console.log('HOJOTOWN_WEEKLY_PREVIEW ' + JSON.stringify(result));

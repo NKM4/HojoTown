@@ -3,7 +3,7 @@ const assert = require('node:assert/strict');
 const path = require('node:path');
 const { spawnSync } = require('node:child_process');
 const { parseSnapshot, readA8Metrics, a8Fields, logSummary } = require('./a8-metrics.cjs');
-const { weeklyPeriod, reportPeriod } = require('./report-period.cjs');
+const { weeklyPeriod, reportPeriod, ga4Calendar } = require('./report-period.cjs');
 
 const now = new Date('2026-12-15T05:45:00Z');
 const { dateRange } = weeklyPeriod(now);
@@ -31,6 +31,14 @@ test('手動の相対日付と明示日付は同じ日本時間で解決する',
   assert.deepEqual(reportPeriod('7daysAgo', 'yesterday', now), { startDate:'2026-12-08', endDate:'2026-12-14' });
   assert.deepEqual(reportPeriod('2024-02-29', 'today', now), { startDate:'2024-02-29', endDate:'2026-12-15' });
   for (const d of ['2026-02-29', '2027-01-01', '7days', 'today']) assert.throws(() => reportPeriod(d,'yesterday',now));
+});
+
+test('日本で日付が変わってもGA4の日付が変わるまで集計途中とする', () => {
+  const at = new Date('2026-12-19T20:30:00Z');
+  assert.equal(ga4Calendar('America/Los_Angeles', '2026-12-19', at).ga4PeriodOpen, true);
+  assert.equal(ga4Calendar('Asia/Tokyo', '2026-12-19', at).ga4PeriodOpen, false);
+  assert.equal(ga4Calendar('America/Los_Angeles', '2026-12-18', at).ga4PeriodOpen, false);
+  assert.equal(ga4Calendar('unknown', '2026-12-19', at).ga4PeriodOpen, null);
 });
 
 test('8月のゼロは12月のゼロとして返さない。同じ終了日だけでも不可', () => {

@@ -40,4 +40,17 @@ function weeklyPeriod(now = new Date()) {
   };
 }
 
-module.exports = { isDate, tokyoDate, reportPeriod, weeklyPeriod };
+// GA4の日付はプロパティの時間帯に従う。日付が一致しても日本の一日とは限らない。
+function ga4Calendar(timeZone, endDate, now) {
+  try {
+    if (timeZone) {
+      const localDay = new Intl.DateTimeFormat('sv-SE', { timeZone }).format(now);
+      return { ga4TimeZone: timeZone, ga4PeriodOpen: endDate >= localDay };
+    }
+  } catch (error) {
+    if (!(error instanceof RangeError)) throw error;
+  }
+  return { ga4TimeZone: null, ga4PeriodOpen: null };
+}
+
+module.exports = { isDate, tokyoDate, reportPeriod, weeklyPeriod, ga4Calendar };

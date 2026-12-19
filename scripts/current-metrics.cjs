@@ -1,7 +1,7 @@
 const fs = require('fs');
 const path = require('path');
 const { readA8Metrics, logSummary } = require('./a8-metrics.cjs');
-const { reportPeriod } = require('./report-period.cjs');
+const { reportPeriod, ga4Calendar } = require('./report-period.cjs');
 
 const GA4_PROPERTY_ID = '531123324';
 const tmpKey = path.join(__dirname, '..', '.ga4-tmp-key.json');
@@ -66,7 +66,8 @@ async function main() {
     const a8 = readA8Metrics(dateRange, process.env, now);
     const metrics = {
       range: `${dateRange.startDate}..${dateRange.endDate}`,
-      ga4TimeZone: summaryResponse.metadata?.timeZone,
+      ...ga4Calendar(summaryResponse.metadata?.timeZone, dateRange.endDate, now),
+      a8TimeZone: 'Asia/Tokyo',
       activeUsers: summary[0]?.value || '0',
       pageViews: summary[1]?.value || '0',
       sessions: summary[2]?.value || '0',
